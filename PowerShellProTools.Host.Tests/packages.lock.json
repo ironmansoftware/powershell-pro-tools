@@ -1914,11 +1914,6 @@
           "xunit.extensibility.core": "[2.4.1]"
         }
       },
-      "YamlDotNet": {
-        "type": "Transitive",
-        "resolved": "9.1.0",
-        "contentHash": "fuvGXU4Ec5HrsmEc+BiFTNPCRf1cGBI2kh/3RzMWgddM2M4ALhbSPoI3X3mhXZUD1qqQd9oSkFAtWjpz8z9eRg=="
-      },
       "common": {
         "type": "Project",
         "dependencies": {
@@ -1973,7 +1968,6 @@
           "PowerShellToolsPro.Packager": "[2.0.0, )",
           "StrongNamer": "[0.2.5, )",
           "System.IO.Pipes.AccessControl": "[4.5.0, )",
-          "YamlDotNet": "[9.1.0, )",
           "morelinq": "[3.3.2, )"
         }
       },

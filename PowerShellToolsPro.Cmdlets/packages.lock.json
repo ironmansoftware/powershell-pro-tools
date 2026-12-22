@@ -39,12 +39,6 @@
           "System.Security.Principal.Windows": "4.5.0"
         }
       },
-      "YamlDotNet": {
-        "type": "Direct",
-        "requested": "[9.1.0, )",
-        "resolved": "9.1.0",
-        "contentHash": "fuvGXU4Ec5HrsmEc+BiFTNPCRf1cGBI2kh/3RzMWgddM2M4ALhbSPoI3X3mhXZUD1qqQd9oSkFAtWjpz8z9eRg=="
-      },
       "ICSharpCode.Decompiler": {
         "type": "Transitive",
         "resolved": "7.0.0.6488",
