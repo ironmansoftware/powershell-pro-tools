@@ -836,8 +836,8 @@
       },
       "Newtonsoft.Json": {
         "type": "Transitive",
-        "resolved": "9.0.1",
-        "contentHash": "U82mHQSKaIk+lpSVCbWYKNavmNH1i5xrExDEquU1i6I5pV6UMOqRnJRSlKO3cMPfcpp0RgDY+8jUXHdQ4IfXvw=="
+        "resolved": "13.0.1",
+        "contentHash": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A=="
       },
       "Nito.AsyncEx.Context": {
         "type": "Transitive",
@@ -1194,7 +1194,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Win32.Registry": "[4.5.0, )",
-          "Newtonsoft.Json": "[9.0.1, )",
+          "Newtonsoft.Json": "[13.0.1, )",
           "PowerShellProTools.SharedCommands": "[1.0.0, )",
           "PowerShellProTools.VSCode": "[1.0.0, )",
           "PowerShellStandard.Library": "[5.1.0, )",
@@ -1221,7 +1221,7 @@
         "dependencies": {
           "FormDesigner.Generator": "[1.0.0, )",
           "ICSharpCode.Decompiler": "[7.0.0.6488, )",
-          "Newtonsoft.Json": "[9.0.1, )",
+          "Newtonsoft.Json": "[13.0.1, )",
           "PowerShellProTools.SharedCommands": "[1.0.0, )",
           "PowerShellStandard.Library": "[5.1.0, )"
         }
