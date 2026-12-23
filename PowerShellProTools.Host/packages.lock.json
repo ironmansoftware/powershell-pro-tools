@@ -4,23 +4,23 @@
     "net6.0": {
       "Microsoft.PowerShell.SDK": {
         "type": "Direct",
-        "requested": "[7.2.2, )",
-        "resolved": "7.2.2",
-        "contentHash": "kAOTZtUnRbkm8/bIu79XFUTHRdDY9leJ1APmMUlyhXqyH/AeR3pWxeb6/ale0O6ZaxiW9g9HXi3yIvNQMTBQbg==",
+        "requested": "[7.2.3, )",
+        "resolved": "7.2.3",
+        "contentHash": "Z2RPoLLRMSJ/mfsZxLivwcZC1wVUDXLNamGgQii10fFAB+EswcB9LkRFaaPf0og06tElYheKk6FGlsLhj/eetQ==",
         "dependencies": {
-          "Microsoft.Management.Infrastructure.CimCmdlets": "7.2.2",
+          "Microsoft.Management.Infrastructure.CimCmdlets": "7.2.3",
           "Microsoft.NETCore.Windows.ApiSets": "1.0.1",
-          "Microsoft.PowerShell.Commands.Diagnostics": "7.2.2",
-          "Microsoft.PowerShell.Commands.Management": "7.2.2",
-          "Microsoft.PowerShell.Commands.Utility": "7.2.2",
-          "Microsoft.PowerShell.ConsoleHost": "7.2.2",
-          "Microsoft.PowerShell.Security": "7.2.2",
-          "Microsoft.WSMan.Management": "7.2.2",
+          "Microsoft.PowerShell.Commands.Diagnostics": "7.2.3",
+          "Microsoft.PowerShell.Commands.Management": "7.2.3",
+          "Microsoft.PowerShell.Commands.Utility": "7.2.3",
+          "Microsoft.PowerShell.ConsoleHost": "7.2.3",
+          "Microsoft.PowerShell.Security": "7.2.3",
+          "Microsoft.WSMan.Management": "7.2.3",
           "Microsoft.Windows.Compatibility": "6.0.0",
           "System.Data.SqlClient": "4.8.3",
           "System.IO.Packaging": "6.0.0",
-          "System.Management.Automation": "7.2.2",
-          "System.Net.Http.WinHttpHandler": "6.0.0",
+          "System.Management.Automation": "7.2.3",
+          "System.Net.Http.WinHttpHandler": "6.0.1",
           "System.Private.ServiceModel": "4.9.0",
           "System.ServiceModel.Duplex": "4.9.0",
           "System.ServiceModel.Http": "4.9.0",
@@ -121,10 +121,10 @@
       },
       "Microsoft.Management.Infrastructure.CimCmdlets": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "l1NklpK8N2t9AupDML8kO0O2lRxZrhXrGkIWYZSqyd/xCjqlEzerBUaQ5HRJiEkWBfFlsBYi/QWntEEbWKncQw==",
+        "resolved": "7.2.3",
+        "contentHash": "H3MU8yD8Dwy4g4NOw48w+qsl1Zl2XA6spM905H1ZR2QwdVdpO0IC1eRQKE+0UAdOMcBgKwdYosuu6PAVhmkccg==",
         "dependencies": {
-          "System.Management.Automation": "7.2.2"
+          "System.Management.Automation": "7.2.3"
         }
       },
       "Microsoft.Management.Infrastructure.Runtime.Unix": {
@@ -149,46 +149,46 @@
       },
       "Microsoft.PowerShell.Commands.Diagnostics": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "drfAmuqA6lPy7CuGfUB0rOnUdyozhp46Xx0H/qFnkD+at638NhOsbZm+cH7uu7PLW6bf3PJlQH8qoShgWfSW7g==",
+        "resolved": "7.2.3",
+        "contentHash": "UJUVre0at1YjRWnyHYpdvkvO+hYDE+a5hEzVKGNLPYImr4b4YX6sfmfQ63TQfGRGhyo9t/3SB3Ai6OqcOj4QBA==",
         "dependencies": {
-          "System.Management.Automation": "7.2.2"
+          "System.Management.Automation": "7.2.3"
         }
       },
       "Microsoft.PowerShell.Commands.Management": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "G+9bLZy2NuUx8Dhkbg6NxxWhIRb1yHysfHsQ32pjsk4XdqKBvnFcIusV9NXP75LMOMoSNkeD8yEMyinzwuyNog==",
+        "resolved": "7.2.3",
+        "contentHash": "U0VG0GLPzdpwReZ/MRBUMaMUJTMuDF5wbZAQRHfmkNceC7QQ3JYeaqilD8ydEoi6/HLt2w/KvGfhS1i2iQ3EeA==",
         "dependencies": {
-          "Microsoft.PowerShell.Security": "7.2.2",
+          "Microsoft.PowerShell.Security": "7.2.3",
           "System.ServiceProcess.ServiceController": "6.0.0"
         }
       },
       "Microsoft.PowerShell.Commands.Utility": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "4HBzi39JUFaBe7UR2GovzYZYpB4PdqeJkB6P+QGRO01xEWAK8Vi0pOT2DaEcm9+cRoFS+EyAGTZW9smIDuxHLQ==",
+        "resolved": "7.2.3",
+        "contentHash": "dp+eqSFIkmpIr1vzoccBerBvK4MC17r5oYYGnuO9rp+xyONPeSLR9vrplByeqDeAtl+eWERAMduUPnuJmiJoUw==",
         "dependencies": {
           "Microsoft.CodeAnalysis.CSharp": "4.0.1",
           "Microsoft.PowerShell.MarkdownRender": "7.2.0",
           "NJsonSchema": "10.5.2",
           "System.Drawing.Common": "6.0.0",
-          "System.Management.Automation": "7.2.2",
+          "System.Management.Automation": "7.2.3",
           "System.Threading.AccessControl": "6.0.0"
         }
       },
       "Microsoft.PowerShell.ConsoleHost": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "wFFxiZNpLmQPkRQVo02r7gVhlBSRSVtBTTNlN2z3VJWVmYQIIn5qmrU4MJm5g4kz76IkXg44x68A4ije8JVbeQ==",
+        "resolved": "7.2.3",
+        "contentHash": "Wvn1dHh1sw2gMGgnQwfe07O0LgO6y6QAWX+L2l8rwn9FB93QtaugUWL7QmmeOeSW7Q7O65MSBi5XbFaIDh2IFw==",
         "dependencies": {
-          "System.Management.Automation": "7.2.2"
+          "System.Management.Automation": "7.2.3"
         }
       },
       "Microsoft.PowerShell.CoreCLR.Eventing": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "ccRbYMbO4+Ilyi4C0Kqu1UqV3wdrgRtY3PQZqwKS0mx++Zsjg5F9jyrOnPDlwx1cMqxLQtHCOdCNuf39h2oAJA==",
+        "resolved": "7.2.3",
+        "contentHash": "P0JagYxxAEHg5knvooZrU907tEKmH6iGVfjxbK8LdYA7u2DuhIlYd/v8+x63XJnKr6sfVxr5gNAJoGHAf/nc5A==",
         "dependencies": {
           "System.Diagnostics.EventLog": "6.0.0"
         }
@@ -208,10 +208,10 @@
       },
       "Microsoft.PowerShell.Security": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "2mgbRIyDm05vHNVEaZRPu+SeZH36CBAdVw+NIoi9tEf9cXS99maBvkM1iUuYUmyYQmOwJw7DgIVo7CdHWzlIRw==",
+        "resolved": "7.2.3",
+        "contentHash": "QAw8EcJltgJZjDc11E6DXp9fWKkNFpp1tEUidW0EeJG//h0kzsRvj1shD5Jzvyycg3hnD9qV4ILhdRKIWgjbQA==",
         "dependencies": {
-          "System.Management.Automation": "7.2.2"
+          "System.Management.Automation": "7.2.3"
         }
       },
       "Microsoft.Win32.Registry": {
@@ -281,18 +281,18 @@
       },
       "Microsoft.WSMan.Management": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "4wRtyldf4FzIIxGF2COFDVlZfayli57iKUmHI7nPE82b6qiSbS3AZGZtcmpAJlusZFIJ4ABiy+2jiOQjc7xIoA==",
+        "resolved": "7.2.3",
+        "contentHash": "mdsXnt/KIrzSfQrBs9/eDc0AW0iAgiwT35YhYXaNP8Om1j6pnDR5LccbsR7cdt33i+xO8AMdu3fcPJyJtXhi+Q==",
         "dependencies": {
-          "Microsoft.WSMan.Runtime": "7.2.2",
-          "System.Management.Automation": "7.2.2",
+          "Microsoft.WSMan.Runtime": "7.2.3",
+          "System.Management.Automation": "7.2.3",
           "System.ServiceProcess.ServiceController": "6.0.0"
         }
       },
       "Microsoft.WSMan.Runtime": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "zbrXm3Sn1tvMxnYDRzVfhtlYwW1KzYiXdXAhPLcWXhVQnt8aWhC0R/8/1dQF3d0LVwsZJ8+PxsTbkV/wz+g2qQ=="
+        "resolved": "7.2.3",
+        "contentHash": "KRSuETsNH1uXTic+XW1bsU6GDhFJxWmtmc6nbdvM9Da52CxaUOLukANgNhZwkGHFHLv05NuXiZDVvh+FTueNew=="
       },
       "morelinq": {
         "type": "Transitive",
@@ -567,12 +567,12 @@
       },
       "System.Management.Automation": {
         "type": "Transitive",
-        "resolved": "7.2.2",
-        "contentHash": "Uul+12CucsJp9yhLQbAXYg8KoUldpwBhN+lCNs+FsIjFNNi+lWo5Y7vtXOI8se8Vv4d9QpDSrQWTDsJyCNkIMw==",
+        "resolved": "7.2.3",
+        "contentHash": "u9r3XlPM7g5m+hRsVR27KRoMHxfEMz4+r5bDqPh7BDhIe9qEw1h4uw4QCzCAnqlgokRBu8OCL1/sjhGfY00wsA==",
         "dependencies": {
           "Microsoft.ApplicationInsights": "2.18.0",
           "Microsoft.Management.Infrastructure": "2.0.0",
-          "Microsoft.PowerShell.CoreCLR.Eventing": "7.2.2",
+          "Microsoft.PowerShell.CoreCLR.Eventing": "7.2.3",
           "Microsoft.PowerShell.Native": "7.2.0",
           "Microsoft.Win32.Registry.AccessControl": "6.0.0",
           "Newtonsoft.Json": "13.0.1",
@@ -593,8 +593,8 @@
       },
       "System.Net.Http.WinHttpHandler": {
         "type": "Transitive",
-        "resolved": "6.0.0",
-        "contentHash": "jubNN9jH4NzVrvEf4fGwESLBsfH8whWNbHMhgM6IwA8UCt6+/M19bbOHc21JhigvC2HQKCl8HKGZMcBtIpzqIg=="
+        "resolved": "6.0.1",
+        "contentHash": "zdSpn2+EPBEXmsopvUjkpvbXNN53dqL7BifCKBJ5M+A/P3JEiCL/guuPwuiazu+RzCuEX/NJLnoXhllaf3vBxg=="
       },
       "System.Numerics.Vectors": {
         "type": "Transitive",
