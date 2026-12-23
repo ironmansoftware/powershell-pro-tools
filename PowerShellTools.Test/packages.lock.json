@@ -4,9 +4,9 @@
     ".NETFramework,Version=v4.7.2": {
       "Microsoft.PowerShell.SDK": {
         "type": "Direct",
-        "requested": "[7.1.4, )",
-        "resolved": "7.1.4",
-        "contentHash": "KpMfgi285u6lckqF75UIBR15amcsJdMxrCUI88w5RasOadVJLcoI1YK+5QXWqVVr5zDZk9fBGuVcliM+A6RWiQ=="
+        "requested": "[7.1.7, )",
+        "resolved": "7.1.7",
+        "contentHash": "4HTpDlKwAiZL2QFXNiWZYLpF7Up91AtmttYPukVVfJZ5tBiYu0UhxlW+BQ5o1Kn/wqUCHn9CvaRuYzaDdwmRIQ=="
       },
       "Microsoft.VisualStudio.SDK": {
         "type": "Direct",
