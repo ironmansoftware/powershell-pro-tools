@@ -35,10 +35,20 @@ namespace PowerShellToolsPro.Test
 
             var initialSessionState = InitialSessionState.CreateDefault();
             initialSessionState.ImportPSModule(typeof(Variable).Assembly.Location);
+            initialSessionState.ImportPSModule(typeof(GetCompletionItemCommand).Assembly.Location);
 
             _runspace = RunspaceFactory.CreateRunspace(initialSessionState);
-            _runspace.Open();
-
+            try
+            {
+                _runspace.Open();
+                // Keep command discovery independent of modules installed on the test machine.
+                ExecutePowerShell<PSObject>("$PSDefaultParameterValues['Get-Command:ListImported'] = $true");
+            }
+            catch
+            {
+                _runspace.Dispose();
+                throw;
+            }
         }
 
         private IEnumerable<T> ExecutePowerShell<T>(string value)
