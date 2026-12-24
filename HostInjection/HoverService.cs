@@ -28,6 +28,21 @@ namespace PowerShellProTools.Host
         public Hover GetHover(TextEditorState state)
         {
             var ast = Parser.ParseInput(state.Content, out Token[] tokens, out ParseError[] errors);
+
+            // Broader AST nodes can cover comments, braces or gaps between tokens.
+            // PowerShell token extents are one-based with an exclusive end.
+            var line = state.SelectionStart.Line + 1;
+            var column = state.SelectionStart.Character + 1;
+            var token = tokens.FirstOrDefault(t =>
+                (t.Extent.StartLineNumber < line || (t.Extent.StartLineNumber == line && t.Extent.StartColumnNumber <= column)) &&
+                (t.Extent.EndLineNumber > line || (t.Extent.EndLineNumber == line && t.Extent.EndColumnNumber > column)));
+            if (token == null || token.Kind == TokenKind.Comment || token.Kind == TokenKind.NewLine ||
+                token.Kind == TokenKind.LCurly || token.Kind == TokenKind.RCurly ||
+                (token.Kind == TokenKind.AtCurly && column > token.Extent.StartColumnNumber))
+            {
+                return new Hover { Markdown = string.Empty };
+            }
+
             var variable = ast.GetAstUnderCursor<VariableExpressionAst>(state);
             var member = ast.GetAstUnderCursor<MemberExpressionAst>(state);
             var hoveredAst = ast.GetAstUnderCursor(state);
