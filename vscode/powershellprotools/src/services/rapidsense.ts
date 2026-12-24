@@ -7,7 +7,7 @@ export class RapidSenseCommand implements ICommand {
 
     private rapidSenseEnabled: boolean = false;
     private enabling: boolean = false;
-    private statusBarItem: vscode.StatusBarItem;
+    private statusBarItem?: vscode.StatusBarItem;
 
     register(context: vscode.ExtensionContext) {
         context.subscriptions.push(this.toggleRapidSense());
@@ -65,7 +65,9 @@ export class RapidSenseCommand implements ICommand {
             });
 
             this.rapidSenseEnabled = true;
-            this.statusBarItem.text = "$(rocket) RapidSense";
+            if (this.statusBarItem) {
+                this.statusBarItem.text = "$(rocket) RapidSense";
+            }
             this.enabling = false;
         })
     }
@@ -88,8 +90,10 @@ export class RapidSenseCommand implements ICommand {
 
             if (this.rapidSenseEnabled) {
                 this.rapidSenseEnabled = false;
-                this.statusBarItem.text = "IntelliSense";
-                this.statusBarItem.color = null;
+                if (this.statusBarItem) {
+                    this.statusBarItem.text = "IntelliSense";
+                    this.statusBarItem.color = null;
+                }
                 await Container.PowerShellService.EnablePsesIntelliSense();
             }
             else {
