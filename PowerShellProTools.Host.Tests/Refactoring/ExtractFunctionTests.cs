@@ -131,12 +131,13 @@ namespace PowerShellProTools.Host.Tests.Refactoring
                 Type = RefactorType.ExtractFunction
             });
 
+            // The [version] cast belongs to the generated script. The outer $Version input is untyped.
             var expected = "    function FuncName\r\n" +
                            "    {\r\n" +
                            "        param(\r\n" +
                            "            [string]$ParamSet,\r\n" +
                            "            $CurrentApp,\r\n" +
-                           "            [version]$Version,\r\n" +
+                           "            $Version,\r\n" +
                            "            [string]$RegKeys\r\n" +
                            "        )\r\n" +
                            "\r\n" +
@@ -167,6 +168,61 @@ namespace PowerShellProTools.Host.Tests.Refactoring
             Assert.Equal(0, result.Last().Start.Character);
             Assert.Equal(17, result.Last().End.Line);
             Assert.Equal(76, result.Last().End.Character);
+            Assert.Equal(0, result.Last().Start.Index);
+            Assert.Equal(content.Length, result.Last().End.Index);
+        }
+
+        [Fact]
+        public void ShouldPreserveDirectCastAndTabIndentation()
+        {
+            const string before = "Write-Output 'before'\r\n";
+            const string line = "\t[version]$x";
+            var edit = ExtractLine(before + line + "\r\nWrite-Output 'after'", 1, 1, line.Length);
+
+            Assert.Equal("\tfunction MyFunction\r\n" +
+                         "\t{\r\n" +
+                         "\t    param(\r\n" +
+                         "\t        [version]$x\r\n" +
+                         "\t    )\r\n" +
+                         "\r\n" +
+                         "\t    [version]$x\r\n" +
+                         "\t}\r\n", edit.Content);
+            Assert.Equal(1, edit.Start.Line);
+            Assert.Equal(0, edit.Start.Character);
+            Assert.Equal(before.Length, edit.Start.Index);
+            Assert.Equal(1, edit.End.Line);
+            Assert.Equal(line.Length, edit.End.Character);
+            Assert.Equal(before.Length + line.Length, edit.End.Index);
+        }
+
+        [Fact]
+        public void ShouldLeaveInlinePrefixOutsideReplacement()
+        {
+            const string prefix = "Write-Output 'before'; ";
+            const string content = prefix + "Get-Date";
+            var edit = ExtractLine(content, 0, prefix.Length, content.Length);
+
+            Assert.Equal("function MyFunction\r\n{\r\n    Get-Date\r\n}\r\n", edit.Content);
+            Assert.Equal(prefix.Length, edit.Start.Character);
+            Assert.Equal(prefix.Length, edit.Start.Index);
+            Assert.Equal(content.Length, edit.End.Character);
+            Assert.Equal(content.Length, edit.End.Index);
+        }
+
+        private static TextEdit ExtractLine(string content, int line, int start, int end)
+        {
+            return Assert.Single(RefactorService.Refactor(new RefactorRequest
+            {
+                EditorState = new TextEditorState
+                {
+                    Content = content,
+                    FileName = "C:\\MyFile.ps1",
+                    SelectionStart = new TextPosition { Line = line, Character = start },
+                    SelectionEnd = new TextPosition { Line = line, Character = end }
+                },
+                Properties = new List<RefactoringProperty>(),
+                Type = RefactorType.ExtractFunction
+            }));
         }
     }
 }

@@ -53,15 +53,18 @@ namespace PowerShellProTools.Host.Refactoring
 
             var stringBuilder = new StringBuilder();
             var parameters = GetParameters(variablesInSelection);
-            var replacementStartOffset = GetLineStartOffset(state.Content, startExtent.StartOffset);
-            var replacementStartCharacter = startExtent.StartOffset - replacementStartOffset;
-            var baseIndent = state.Content.Substring(replacementStartOffset, replacementStartCharacter);
-            if (!baseIndent.All(char.IsWhiteSpace))
+
+            // The root script block can start before the first line's indentation.
+            var lineStart = GetLineStartOffset(state.Content, startExtent.StartOffset);
+            var indentEnd = lineStart;
+            while (indentEnd < state.Content.Length && (state.Content[indentEnd] == ' ' || state.Content[indentEnd] == '\t'))
             {
-                replacementStartOffset = startExtent.StartOffset;
-                replacementStartCharacter = startExtent.StartColumnNumber - 1;
-                baseIndent = string.Empty;
+                indentEnd++;
             }
+
+            var startsAtIndent = startExtent.StartOffset <= indentEnd;
+            var replacementStartOffset = startsAtIndent ? lineStart : startExtent.StartOffset;
+            var baseIndent = startsAtIndent ? state.Content.Substring(lineStart, indentEnd - lineStart) : string.Empty;
 
             const string indent = "    ";
 
@@ -85,7 +88,7 @@ namespace PowerShellProTools.Host.Refactoring
             var selectedText = state.Content.Substring(replacementStartOffset, endExtent.EndOffset - replacementStartOffset);
             foreach (var line in NormalizeIndent(selectedText, baseIndent))
             {
-                stringBuilder.AppendLine($"{baseIndent}{indent}{line}");
+                stringBuilder.AppendLine(string.IsNullOrWhiteSpace(line) ? string.Empty : $"{baseIndent}{indent}{line}");
             }
 
             stringBuilder.AppendLine($"{baseIndent}}}");
@@ -97,7 +100,7 @@ namespace PowerShellProTools.Host.Refactoring
                 Start = new TextPosition
                 {
                     Line = startExtent.StartLineNumber - 1,
-                    Character = replacementStartCharacter,
+                    Character = replacementStartOffset - lineStart,
                     Index = replacementStartOffset
                 },
                 End = new TextPosition
