@@ -40,6 +40,7 @@ namespace PowerShellProTools.Host.Refactoring
             var commandAst = statement as CommandAst;
             var commandName = commandAst.GetCommandName();
 
+            var positionalArguments = new StringBuilder();
             var previousIsParameter = false;
             var parameterName = string.Empty;
 
@@ -80,7 +81,8 @@ namespace PowerShellProTools.Host.Refactoring
                 }
                 else
                 {
-                    stringBuilder.AppendFormat("\t{0} = {1}{2}", parameterName, "$true", Environment.NewLine);
+                    // Keep unbound arguments on the invocation, including their original quoting.
+                    positionalArguments.Append(' ').Append(commandElement.Extent.Text);
                 }
             }
 
@@ -108,7 +110,7 @@ namespace PowerShellProTools.Host.Refactoring
             yield return new TextEdit
             {
                 Uri = state.Uri,
-                Content = $"{commandName} @Parameters",
+                Content = $"{commandName} @Parameters{positionalArguments}",
                 Type = TextEditType.Replace,
                 Start = new TextPosition
                 {
