@@ -6,6 +6,8 @@ export class PowerShellHoverProvider {
     constructor() {
         vscode.languages.registerHoverProvider('powershell', {
             async provideHover(document, position, token) {
+                if (document.lineAt(position.line).isEmptyOrWhitespace) return null;
+
                 var editorState = new TextEditorState();
                 editorState.content = document.getText()
                 editorState.fileName = document.fileName
@@ -14,29 +16,16 @@ export class PowerShellHoverProvider {
                     Line: document.lineCount - 1
                 }
 
-                var startColumn = position.character;
-                var startLine = position.line;
-
-                do {
-                    var line = document.lineAt(startLine);
-                    if (!line.isEmptyOrWhitespace)
-                    {
-                        break;
-                    }
-                    startColumn = 0;
-                    startLine++;
-                } while (startLine < document.lineCount);
-
                 editorState.selectionStart = {
-                    Line: startLine,
-                    Character: startColumn
+                    Line: position.line,
+                    Character: position.character
                 };
 
                 editorState.selectionEnd = editorState.selectionStart;
 
-                let hover = await Container.PowerShellService.GetHover(editorState);
-                if (hover == null) return null;
-                let hovers = hover.Markdown.split('/n');
+                const hover = await Container.PowerShellService.GetHover(editorState);
+                const hovers = hover?.Markdown?.split('/n');
+                if (!hovers?.some(text => text.trim())) return null;
 
                 var ms = new vscode.MarkdownString('', true);
                 ms.isTrusted = true;
