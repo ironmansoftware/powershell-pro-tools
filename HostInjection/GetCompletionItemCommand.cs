@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Management.Automation;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -116,9 +117,20 @@ namespace HostInjection
                         continue;
                     }
 
-                    foreach(var type in assembly.GetTypes())
+                    Type[] types;
+                    try
                     {
-                        if (ignoredTypes.Any(m => m.IsMatch(type.FullName)))
+                        types = assembly.GetTypes();
+                    }
+                    catch (ReflectionTypeLoadException ex)
+                    {
+                        // A missing dependency can leave null entries alongside loadable types.
+                        types = ex.Types;
+                    }
+
+                    foreach (var type in types)
+                    {
+                        if (type?.FullName == null || ignoredTypes.Any(m => m.IsMatch(type.FullName)))
                         {
                             continue;
                         }
