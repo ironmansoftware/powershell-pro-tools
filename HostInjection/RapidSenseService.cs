@@ -27,7 +27,7 @@ namespace PowerShellProTools.Host
 
         private RapidSenseOptions _options;
 
-        private IEnumerable<Regex> _ignoredPaths;
+        private IEnumerable<Regex> _ignoredPaths = Array.Empty<Regex>();
 
         public RapidSenseService(IPoshToolsServer server)
         {
@@ -53,8 +53,10 @@ namespace PowerShellProTools.Host
             if (refreshTypes)
                 _types = _server.ExecutePowerShellMainRunspace<PSObject>($"Get-CompletionItem -Types -IgnoredAssemblies '{options.IgnoredAssemblies}' -IgnoredTypes '{options.IgnoredTypes}'").Where(m => m != null).Select(m => new CompletionItem(m)).ToArray();
 
-            if (options.IgnoredPaths != null)
-                _ignoredPaths = options.IgnoredPaths.Split(';').Select(m => new Regex(m, RegexOptions.IgnoreCase)).ToArray();
+            _ignoredPaths = (options.IgnoredPaths ?? string.Empty)
+                .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(pattern => new Regex(pattern, RegexOptions.IgnoreCase))
+                .ToArray();
         }
 
         public IEnumerable<CompletionItem> Complete(string trigger, string currentLine, int position)
@@ -147,19 +149,22 @@ namespace PowerShellProTools.Host
                             m.Extent.EndColumnNumber > position &&
                             (m is StringConstantExpressionAst || m is ExpandableStringExpressionAst), true);
 
-                    var terminators = new[] { ' ' };
-                    if (stringAst is StringConstantExpressionAst)
+                    // Use the token start so spaces and quotes inside a directory name are preserved.
+                    var path = stringAst == null
+                        ? FindTerminator(currentLine, position + 1, ' ').TrimStart()
+                        : currentLine.Substring(stringAst.Extent.StartOffset, position - stringAst.Extent.StartOffset);
+
+                    if (path.StartsWith("'"))
                     {
-                        terminators = new[] { '\'' };
+                        path = path.Substring(1).Replace("''", "'");
+                    }
+                    else if (path.StartsWith("\""))
+                    {
+                        path = path.Substring(1);
                     }
 
-                    if (stringAst is ExpandableStringExpressionAst)
-                    {
-                        terminators = new[] { '"' };
-                    }
-
-                    var line = FindTerminator(currentLine, position + 1, terminators);
-                    var items = _server.ExecutePowerShellMainRunspace<PSObject>($"Get-ChildItem '{line.Trim('\'').Trim('"')}' | Get-CompletionItem");
+                    var literalPath = CodeGeneration.EscapeSingleQuotedStringContent(path);
+                    var items = _server.ExecutePowerShellMainRunspace<PSObject>($"Get-ChildItem -LiteralPath '{literalPath}' | Get-CompletionItem");
 
                     return items.Where(m => m != null).Select(m => new CompletionItem(m)).Where(m => !_ignoredPaths.Any(x => x.IsMatch(m.InsertText))).ToList();
                 }

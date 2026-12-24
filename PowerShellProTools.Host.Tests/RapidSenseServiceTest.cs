@@ -233,20 +233,34 @@ namespace PowerShellToolsPro.Test
             Assert.Equal(CompletionKind.Class, item.CompletionKind);
         }
 
-        [Fact(Skip = "Fix later")]
+        [Fact]
         public void ShouldCompleteFile()
         {
-            var tempFile = Path.GetTempFileName();
-            File.WriteAllText(tempFile, "test");
-            var fileInfo = new FileInfo(tempFile);
+            using (var ps = PowerShell.Create())
+            {
+                ps.Runspace = _runspace;
+                ps.AddCommand("Import-Module")
+                    .AddParameter("Name", typeof(GetCompletionItemCommand).Assembly.Location)
+                    .AddParameter("ErrorAction", ActionPreference.Stop).Invoke();
+            }
 
-            rapidSenseService.UpdateCache(options);
-            var str = $"{Path.GetTempPath()}\\";
-            var items = rapidSenseService.Complete("\\", str, str.Length).ToArray();
-            var item = items.First(m => m.InsertText == fileInfo.Name);
+            var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "RapidSense [test] " + Path.GetRandomFileName()));
+            try
+            {
+                File.WriteAllText(Path.Combine(directory.FullName, "example.txt"), "test");
+                directory.CreateSubdirectory("child");
+                var line = $"Get-Item \"{directory.FullName}\\\"";
 
-            Assert.Equal(fileInfo.Name, item.InsertText);
-            Assert.Equal(CompletionKind.File, item.CompletionKind);
+                rapidSenseService.UpdateCache(options, refreshTypes: false);
+                var items = rapidSenseService.Complete("\\", line, line.Length - 1).ToArray();
+
+                Assert.Contains(items, item => item.InsertText == "example.txt" && item.CompletionKind == CompletionKind.File);
+                Assert.Contains(items, item => item.InsertText == "child" && item.CompletionKind == CompletionKind.Folder);
+            }
+            finally
+            {
+                directory.Delete(true);
+            }
         }
     }
 }
