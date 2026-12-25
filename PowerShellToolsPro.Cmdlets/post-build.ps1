@@ -28,7 +28,6 @@ $Arguments = @{
 
 New-ModuleManifest $ManifestPath @Arguments
 
-Import-Module $ManifestPath -Force
-
+# This hook runs before compilation. CreateHelp.ps1 reads the Markdown files directly.
 & (Join-Path $PSScriptRoot "CreateHelp.ps1") -HelpPath (Join-Path $PSScriptRoot "Help") -OutputPath (Join-Path $PSScriptRoot "en-US")
 
