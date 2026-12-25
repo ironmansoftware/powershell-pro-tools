@@ -101,7 +101,9 @@ namespace PowerShellProTools.Host
                         type = FindType("System." + variableValue.Type);
                     }
 
-                    var memberInfo = type.GetMembers().Where(m => m.Name.Equals(memberName2.Value, StringComparison.OrdinalIgnoreCase)).ToArray();
+                    var memberInfo = type?.GetMembers()
+                        .Where(m => m.Name.Equals(memberName2.Value, StringComparison.OrdinalIgnoreCase))
+                        .ToArray() ?? Array.Empty<MemberInfo>();
 
                     foreach (var methodInfo in memberInfo.OfType<MethodInfo>())
                     {
@@ -149,8 +151,21 @@ namespace PowerShellProTools.Host
             return
                 AppDomain.CurrentDomain.GetAssemblies()
                     .Where(a => !a.IsDynamic)
-                    .SelectMany(a => a.GetTypes())
+                    .SelectMany(GetLoadableTypes)
                     .FirstOrDefault(t => t.FullName?.Equals(fullName, StringComparison.OrdinalIgnoreCase) == true);
+        }
+
+        private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
+        {
+            try
+            {
+                return assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                // A missing dependency can leave null entries alongside loadable types.
+                return ex.Types.Where(type => type != null);
+            }
         }
     }
 }
