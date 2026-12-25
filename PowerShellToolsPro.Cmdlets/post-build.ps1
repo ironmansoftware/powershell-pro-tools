@@ -2,9 +2,14 @@
 
 $ManifestPath = Join-Path $OutDir PowerShellProTools.psd1
 $ModulePath = Join-Path $OutDir PowerShellProTools.psm1
-Remove-Item $ManifestPath -ErrorAction SilentlyContinue
 
-$Version = "2025.2.0"
+[string]$VersionText = Get-Content -LiteralPath "$PSScriptRoot\..\poshtools.version.txt" -Raw -ErrorAction Stop
+$Version = $VersionText.Trim() -as [version]
+if ($null -eq $Version) {
+	throw "Invalid module version in poshtools.version.txt."
+}
+
+Remove-Item $ManifestPath -ErrorAction SilentlyContinue
 #$prerelease = "-beta1"
 
 $powerShellGet = Import-Module PowerShellGet  -PassThru -ErrorAction Ignore -RequiredVersion 2.2.5
