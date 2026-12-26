@@ -125,4 +125,5 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: PowerShellTools.WinFormDesigner
-        path: WinFormDesigner\bin\x64\Release\*.exe
+        path: WinFormDesigner\bin\Release\WinFormDesigner.exe
+        if-no-files-found: error
