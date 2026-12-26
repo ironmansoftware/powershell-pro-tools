@@ -120,22 +120,28 @@ jobs:
         OVSX_PAT: ${{ secrets.OVSX_PAT }}
 
     - name: Publish Windows Form Designer
+      id: designer
       shell: pwsh
       run: |
-        $Version = Get-Content .\WinFormDesigner\version.txt
-        azcopy copy .\FormDesigner.Host\version.txt "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
+        $VersionFile = '.\WinFormDesigner\version.txt'
+        $Version = (Get-Content -LiteralPath $VersionFile -Raw -ErrorAction Stop).Trim()
+        if (-not $Version) { throw "Missing designer version in $VersionFile" }
+        $Item = (Get-Item -LiteralPath .\WinFormDesigner\bin\Release\WinFormDesigner.exe -ErrorAction Stop).FullName
+        $VersionedZip = ".\WinFormDesigner.$Version.zip"
 
-        $Item = (Get-ChildItem .\WinFormDesigner\bin\x64\Release\*.exe).FullName
+        azcopy copy $VersionFile "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
         azcopy copy $Item "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
 
-        Compress-Archive -Path $Item -DestinationPath .\WinFormDesigner.zip
-        Compress-Archive -Path $Item -DestinationPath ".\WinFormDesigner.$Version.zip"
-        azcopy copy ".\WinFormDesigner.$Version.zip" "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
+        Compress-Archive -LiteralPath $Item -DestinationPath .\WinFormDesigner.zip
+        Compress-Archive -LiteralPath $Item -DestinationPath $VersionedZip
+        azcopy copy $VersionedZip "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
         azcopy copy .\WinFormDesigner.zip "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
 
-        Rename-Item $Item "WinFormDesigner.$Version.exe"
-        $VersionedItem = (Get-ChildItem .\WinFormDesigner\bin\x64\Release\WinFormDesigner.$Version.exe).FullName
+        $VersionedItem = (Rename-Item -LiteralPath $Item -NewName "WinFormDesigner.$Version.exe" -PassThru).FullName
         azcopy copy $VersionedItem "https://imsreleases.blob.core.windows.net/psscriptpad?$($env:SAS)"
+
+        "executable=$VersionedItem" >> $env:GITHUB_OUTPUT
+        "archive=$VersionedZip" >> $env:GITHUB_OUTPUT
       env:
         SAS: ${{ secrets.PSSCRIPTPAD_SAS }}
 
@@ -168,5 +174,7 @@ jobs:
       with:
         name: PowerShellTools.WinFormDesigner
         path: |
-          WinFormDesigner\bin\x64\Release\*.exe
-          WinFormDesigner*.zip
+          ${{ steps.designer.outputs.executable }}
+          WinFormDesigner.zip
+          ${{ steps.designer.outputs.archive }}
+        if-no-files-found: error
