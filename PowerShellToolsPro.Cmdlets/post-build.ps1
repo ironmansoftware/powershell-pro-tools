@@ -16,6 +16,7 @@ if ($powerShellGet.Version -lt ([Version]'1.6.0')) {
 $Arguments = @{
 	Author          = "Ironman Software, LLC"
 	Copyright       = "Ironman Software, LLC"
+	GUID            = '37287b9c-12a6-455a-a89f-a8881bd97747'
 	RootModule      = "PowerShellProTools.psm1"
 	NestedModules   = @("PowerShellToolsPro.Cmdlets.dll")
 	Description     = "PowerShell script packaging and Windows Forms design."
