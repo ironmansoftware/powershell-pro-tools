@@ -11,7 +11,10 @@ export function convertToUdElement() {
 
         const html = editor.document.getText(editor.selection)
         const $ = cheerio.load(html)
-        const rootNode = $('body')[0].firstChild;
+        const body = $('body')[0];
+        if (!body) return;
+
+        const rootNode = body.firstChild;
         var script = '';
         script = createElement(rootNode, 0, script);
 
