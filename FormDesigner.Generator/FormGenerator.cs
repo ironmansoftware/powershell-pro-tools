@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Management.Automation;
 using System.Management.Automation.Language;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace IMS.FormDesigner
 {
@@ -17,28 +19,43 @@ namespace IMS.FormDesigner
 
             var funcDef = scriptBlock.Ast.Find(m => m is FunctionDefinitionAst, false) as FunctionDefinitionAst;
 
-            return GenerateLogic(funcDef.Name, tabs, $". '{filePath}'", formPath);
+            return GenerateLogic(funcDef.Name, tabs, $". '{CodeGeneration.EscapeSingleQuotedStringContent(filePath)}'", formPath);
         }
 
         public string GenerateLogic(ScriptBlock scriptBlock)
+        {
+            return GenerateLogic(scriptBlock, null);
+        }
+
+        public string GenerateLogic(ScriptBlock scriptBlock, string formPath)
         {
             var tabs = GetFieldsFromParamBlock(scriptBlock);
 
             var funcDef = scriptBlock.Ast.Find(m => m is FunctionDefinitionAst, false) as FunctionDefinitionAst;
 
-            return GenerateLogic(funcDef.Name, tabs);
+            return GenerateLogic(funcDef.Name, tabs, formPath: formPath);
         }
 
         public string GenerateLogic(FunctionInfo functionInfo)
         {
+            return GenerateLogic(functionInfo, null);
+        }
+
+        public string GenerateLogic(FunctionInfo functionInfo, string formPath)
+        {
             var tabs = GetFieldsFromParamBlock(functionInfo);
-            return GenerateLogic(functionInfo.Name, tabs, functionInfo.Definition);
+            return GenerateLogic(functionInfo.Name, tabs, functionInfo.Definition, formPath);
         }
 
         public string GenerateLogic(CmdletInfo cmdletInfo)
         {
+            return GenerateLogic(cmdletInfo, null);
+        }
+
+        public string GenerateLogic(CmdletInfo cmdletInfo, string formPath)
+        {
             var tabs = GetFieldsFromParamBlock(cmdletInfo);
-            return GenerateLogic(cmdletInfo.Name, tabs);
+            return GenerateLogic(cmdletInfo.Name, tabs, formPath: formPath);
         }
 
 
@@ -85,9 +102,15 @@ namespace IMS.FormDesigner
             {
                 stringBuilder.AppendLine(". $MyInvocation.InvocationName.Replace('form.ps1', 'form.designer.ps1')");
             }
+            else if (Path.GetFileName(formPath) == formPath)
+            {
+                // Keep a sibling designer portable and its name literal inside the expandable string.
+                var fileName = Regex.Replace(formPath, "[`$\"\u201C-\u201E]", "`$&");
+                stringBuilder.AppendLine($". \"$PSScriptRoot\\{fileName}\"");
+            }
             else
             {
-                stringBuilder.AppendLine($". '{formPath}'");
+                stringBuilder.AppendLine($". '{CodeGeneration.EscapeSingleQuotedStringContent(formPath)}'");
             }
             
             stringBuilder.AppendLine("$Form1.ShowDialog()");
