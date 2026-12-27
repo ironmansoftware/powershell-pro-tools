@@ -48,7 +48,7 @@ export class CustomTreeItemNode extends vscode.TreeItem {
 		this.contextValue = treeItem.CanInvoke ? "customViewItem" : null;
 
 		this.tooltip = treeItem.Tooltip;
-		this.description = treeItem.Tooltip;
+		this.description = treeItem.Description;
 		if (treeItem.Icon)
 			this.iconPath = new vscode.ThemeIcon(treeItem.Icon);
 	}
@@ -71,7 +71,7 @@ export class CustomTreeItemParentNode extends ParentTreeItem {
 		this.contextValue = treeItem.CanInvoke ? "customViewItem" : null;
 
 		this.tooltip = treeItem.Tooltip;
-		this.description = treeItem.Tooltip;
+		this.description = treeItem.Description;
 		if (treeItem.Icon)
 			this.iconPath = new vscode.ThemeIcon(treeItem.Icon);
 	}
