@@ -14,7 +14,7 @@ export class ModuleViewProvider extends TreeViewProvider {
 		return true;
 	}
 
-	private highestVersion: any[] = [];
+	private readonly highestVersion = new Map<string, Promise<string>>();
 
 	public static Instance: ModuleViewProvider;
 
@@ -48,18 +48,34 @@ export class ModuleViewProvider extends TreeViewProvider {
 		_this.refresh();
 	}
 
-	cacheHighestVersion(moduleVersion: any) {
-		this.highestVersion.push(moduleVersion);
-	}
-
-	findHighestVersion(module: Module) {
-		var highest = this.highestVersion.find(m => m.Name === module.label);
-		if (highest != null) {
-			return highest.version;
+	refresh(node?: vscode.TreeItem): void {
+		// Redrawing a single row must not invalidate the other version checks.
+		if (!node) {
+			this.highestVersion.clear();
 		}
-		return null;
+		super.refresh(node);
 	}
 
+	async checkForUpdate(module: Module) {
+		const key = module.label.toLowerCase();
+		let lookup = this.highestVersion.get(key);
+		if (!lookup) {
+			lookup = Container.PowerShellService.FindModuleVersion(module.label).catch(() => null);
+			this.highestVersion.set(key, lookup);
+		}
+
+		const version = await lookup;
+		// A full refresh may have superseded this request.
+		if (this.highestVersion.get(key) !== lookup) {
+			return;
+		}
+		if (typeof version !== 'string' || !version.trim()) {
+			this.highestVersion.delete(key);
+			return;
+		}
+
+		module.checkVersion(version);
+	}
 }
 
 
@@ -86,15 +102,7 @@ export class Module extends ParentTreeItem {
 		if (settings.checkForModuleUpdates) {
 			if (this.fromGallery) {
 				vscode.window.setStatusBarMessage(`Checking for new version of module ${label}...`);
-				var highestVersion = ModuleViewProvider.Instance.findHighestVersion(this);
-
-				if (highestVersion == null) {
-					Container.PowerShellService.FindModuleVersion(this.label).then(version => {
-						this.checkVersion(version);
-					})
-				} else {
-					this.checkVersion(highestVersion);
-				}
+				ModuleViewProvider.Instance.checkForUpdate(this);
 				vscode.window.setStatusBarMessage('');
 			}
 		}
@@ -125,8 +133,6 @@ export class Module extends ParentTreeItem {
 				uptodate = true;
 			}
 		})
-
-		ModuleViewProvider.Instance.cacheHighestVersion({ Name: this.label, Version: version });
 
 		if (!uptodate) {
 			this.contextValue = 'update'
