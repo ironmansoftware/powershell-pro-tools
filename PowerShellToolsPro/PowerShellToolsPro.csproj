@@ -96,6 +96,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Templating\PowerShellGenerator.cs" />
     <None Include="Manifest\$(VSTarget)\source.extension.vsixmanifest" />
   </ItemGroup>
   <ItemGroup>
