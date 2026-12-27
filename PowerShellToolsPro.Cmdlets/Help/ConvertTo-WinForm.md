@@ -129,11 +129,13 @@ HelpMessage: ''
 
 ### -OutputPath
 
-The output file or directory path.
+Specifies the `.ps1` file for the form logic. If you omit this parameter or leave it blank, the default is `form.ps1` in the current directory.
+
+The cmdlet replaces the final `.ps1` extension with `.designer.ps1` to name the companion file in the same directory. When you use `-Path`, both output files must differ from the input script.
 
 ```yaml
 Type: System.String
-DefaultValue: ''
+DefaultValue: form.ps1
 SupportsWildcards: false
 Aliases: []
 ParameterSets:

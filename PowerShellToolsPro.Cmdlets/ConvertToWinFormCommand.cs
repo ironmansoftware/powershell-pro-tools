@@ -1,4 +1,5 @@
 ﻿using IMS.FormDesigner;
+using System;
 using System.IO;
 using System.Management.Automation;
 
@@ -28,13 +29,19 @@ namespace PowerShellToolsPro.Cmdlets
 
         protected override void ProcessRecord()
         {
-            if (string.IsNullOrEmpty(OutputPath))
+            if (string.IsNullOrWhiteSpace(OutputPath))
             {
                 OutputPath = "form.ps1";
             }
 
             var path = GetUnresolvedProviderPathFromPSPath(OutputPath);
-            var designer = path.Replace(".ps1", ".designer.ps1");
+            if (!string.Equals(System.IO.Path.GetExtension(path), ".ps1", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("OutputPath must name a .ps1 file.", nameof(OutputPath));
+            }
+
+            var designer = System.IO.Path.ChangeExtension(path, ".designer.ps1");
+            var designerFileName = System.IO.Path.GetFileName(designer);
 
             var formGenerator = new FormGenerator();
 
@@ -43,31 +50,36 @@ namespace PowerShellToolsPro.Cmdlets
             if (ParameterSetName == "filePath")
             {
                 var inputPath = GetUnresolvedProviderPathFromPSPath(Path);
+                if (string.Equals(inputPath, path, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(inputPath, designer, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ArgumentException("The logic and designer files must be different from the input script.", nameof(OutputPath));
+                }
 
                 var text = File.ReadAllText(inputPath);
 
                 var scriptBlock = ScriptBlock.Create(text);
 
                 designerOutput = formGenerator.GenerateForm(scriptBlock);
-                logicOutput = formGenerator.GenerateLogic(text, inputPath, designerOutput);
+                logicOutput = formGenerator.GenerateLogic(text, inputPath, designerFileName);
             }
 
             if (ParameterSetName == "functionInfo")
             {
                 designerOutput = formGenerator.GenerateForm(Function);
-                logicOutput = formGenerator.GenerateLogic(Function);
+                logicOutput = formGenerator.GenerateLogic(Function, designerFileName);
             }
 
             if (ParameterSetName == "def")
             {
                 designerOutput = formGenerator.GenerateForm(FunctionDefinition);
-                logicOutput = formGenerator.GenerateLogic(FunctionDefinition);
+                logicOutput = formGenerator.GenerateLogic(FunctionDefinition, designerFileName);
             }
 
             if (ParameterSetName == "cmdletInfo")
             {
                 designerOutput = formGenerator.GenerateForm(Cmdlet);
-                logicOutput = formGenerator.GenerateLogic(Cmdlet);
+                logicOutput = formGenerator.GenerateLogic(Cmdlet, designerFileName);
             }
 
             File.WriteAllText(path, logicOutput);
