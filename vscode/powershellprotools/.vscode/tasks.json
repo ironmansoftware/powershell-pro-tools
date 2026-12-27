@@ -62,6 +62,13 @@
             "problemMatcher": []
         },
         {
+            "type": "npm",
+            "script": "bundle-tests",
+            "label": "Build Extension Tests",
+            "dependsOn": "Watch with Debug Modules",
+            "problemMatcher": []
+        },
+        {
             "label": "Watch with Debug Modules",
             "dependsOrder": "sequence",
             "dependsOn": [

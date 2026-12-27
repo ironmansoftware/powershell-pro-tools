@@ -877,10 +877,11 @@
         "compile": "npm run generate:vscode-api && npm run check-types && npm run bundle",
         "check-types": "tsc -p ./ --noEmit",
         "bundle": "esbuild ./src/extension.ts --bundle --external:vscode --platform=node --format=cjs --target=node12 --outfile=out/extension.js",
-        "lint": "eslint src --ext ts",
+        "lint": "tslint -p tsconfig.json",
         "watch": "esbuild ./src/extension.ts --bundle --external:vscode --platform=node --format=cjs --target=node12 --outfile=out/extension.js --watch",
-        "pretest": "npm run compile && npm run lint",
-        "test": "node ./out/test/runTest.js"
+        "bundle-tests": "esbuild ./src/test/index.ts --bundle --platform=node --format=cjs --target=node12 --sourcemap --outfile=out/test/index.js",
+        "pretest": "npm run compile && npm run lint && npm run bundle-tests",
+        "test": "node ./out/test/index.js"
     },
     "devDependencies": {
         "@types/mocha": "^2.2.42",
