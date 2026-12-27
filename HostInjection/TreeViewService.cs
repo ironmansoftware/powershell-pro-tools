@@ -50,20 +50,11 @@ namespace PowerShellToolsPro.VSCode
             var treeItems = treeView.LoadChildren.Invoke(treeItem).Select(m => m.BaseObject).OfType<TreeItem>();
             foreach(var childItem in treeItems)
             {
-                if (childItem != null && !string.IsNullOrEmpty(path))
-                    childItem.Path = path + "\\";
-                childItem.Path += childItem.Label;
+                childItem.Path = string.IsNullOrEmpty(path) ? childItem.Label : path + "\\" + childItem.Label;
                 childItem.TreeViewId = treeViewId;
                 childItem.CanInvoke = treeView.InvokeChild != null && !childItem.DisableInvoke;
 
-                if (treeView._treeItemCache.ContainsKey(childItem.Path))
-                {
-                    treeView._treeItemCache[treeItem.Path] = childItem;
-                }
-                else 
-                {
-                    treeView._treeItemCache.Add(childItem.Path, childItem);
-                }
+                treeView._treeItemCache[childItem.Path] = childItem;
 
                 yield return childItem;
             }
