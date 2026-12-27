@@ -766,7 +766,12 @@ $RS.Events.SubscribeEvent($null, 'PowerShell.OnIdle',  'PowerShell.OnIdle', $nul
 
         public IEnumerable<TreeItem> LoadChildren(string treeViewId, string path)
         {
-            var json = ExecutePowerShellMainRunspace<string>($"[PowerShellToolsPro.VSCode.TreeViewService]::Instance.LoadChildren('{treeViewId}', '{path}') | ConvertTo-Json -WarningAction SilentlyContinue").First();
+            var json = ExecutePowerShellMainRunspace<string>($"[PowerShellToolsPro.VSCode.TreeViewService]::Instance.LoadChildren('{treeViewId}', '{path}') | ConvertTo-Json -WarningAction SilentlyContinue").FirstOrDefault();
+
+            if (string.IsNullOrEmpty(json))
+            {
+                return Array.Empty<TreeItem>();
+            }
 
             if (json.StartsWith("["))
             {
