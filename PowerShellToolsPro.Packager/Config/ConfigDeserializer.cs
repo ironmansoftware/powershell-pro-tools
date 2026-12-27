@@ -107,10 +107,9 @@ namespace PowerShellToolsPro.Packager.Config
                 var value = table[key];
                 if (value is PSObject pSObject)
                 {
-                    return (T)pSObject.BaseObject;
+                    value = pSObject.BaseObject;
                 }
-
-                if (typeof(T) == typeof(string))
+                else if (typeof(T) == typeof(string))
                 {
                     var stringValue = value as string;
                     if (stringValue == null)
@@ -121,6 +120,12 @@ namespace PowerShellToolsPro.Packager.Config
                     value = Environment.ExpandEnvironmentVariables(stringValue);
 
                     return (T)value;
+                }
+
+                // PowerShell creates object[] for array literals even when every element is a string.
+                if (typeof(T) == typeof(string[]) && value?.GetType() == typeof(object[]))
+                {
+                    value = ((object[])value).Cast<string>().ToArray();
                 }
 
                 return (T)value;

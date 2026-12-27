@@ -28,6 +28,36 @@ namespace PowerShellToolsPro.Packager.Test
         }
 
         [Fact]
+        public void ShouldDeserializePowerShellArraysOfStrings()
+        {
+            var deserializer = new ConfigDeserializer(NSubstitute.Substitute.For<IPathResolver>());
+            var table = new Hashtable
+            {
+                ["Package"] = new Hashtable { ["Resources"] = new object[] { "first file.txt", "second.txt" } },
+                ["Bundle"] = new Hashtable { ["IgnoredModules"] = new object[] { "First", "Second", "First" } }
+            };
+
+            var config = deserializer.Deserialize(table);
+
+            Assert.Equal(new[] { "first file.txt", "second.txt" }, config.Package.Resources);
+            Assert.Equal(new[] { "First", "Second", "First" }, config.Bundle.IgnoredModules);
+        }
+
+        [Fact]
+        public void ShouldRejectNonStringArrayElements()
+        {
+            var deserializer = new ConfigDeserializer(NSubstitute.Substitute.For<IPathResolver>());
+            var table = new Hashtable
+            {
+                ["Package"] = new Hashtable { ["Resources"] = new object[] { "first.txt", 42 } }
+            };
+
+            var error = Assert.Throws<Exception>(() => deserializer.Deserialize(table));
+
+            Assert.Contains("Failed to read 'Resources'", error.Message);
+        }
+
+        [Fact]
         public void ShouldDeserializeTimestampServer()
         {
             var pathResolverMock = NSubstitute.Substitute.For<IPathResolver>();
