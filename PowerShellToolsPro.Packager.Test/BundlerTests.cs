@@ -316,9 +316,56 @@ namespace PowerShellToolsPro.Test.Packager
         }
 
 
+        [Fact]
+        public void BundlingFromTempPreservesTheSource()
+        {
+            var helper = CreateScript("Write-Host 'bundled'");
+            var original = @". .\" + helper.Name;
+            var root = CreateScript(original);
+            var output = Directory.CreateDirectory(root.FullName + ".out");
+            var destination = Path.Combine(output.FullName, root.Name);
+            try
+            {
+                var process = new PackageProcess
+                {
+                    Script = root.FullName,
+                    Bundle = true,
+                    OutputDirectory = output.FullName
+                };
+                var result = process.Execute();
+
+                Assert.True(result.Success);
+                Assert.Equal(destination, result.OutputFileName);
+                Assert.Equal(original, File.ReadAllText(root.FullName));
+                Assert.Contains("Write-Host 'bundled'", File.ReadAllText(destination));
+            }
+            finally
+            {
+                File.Delete(destination);
+                output.Delete();
+            }
+        }
+
+        [Fact]
+        public void BundleOnlyRejectsOutputOverTheRoot()
+        {
+            var root = CreateScript("Write-Host 'source'");
+            var process = new PackageProcess
+            {
+                Script = root.FullName,
+                Bundle = true,
+                OutputDirectory = Path.Combine(root.DirectoryName, ".")
+            };
+
+            var error = Assert.Throws<IOException>(() => process.Execute());
+
+            Assert.Contains("input script", error.Message);
+            Assert.Equal("Write-Host 'source'", File.ReadAllText(root.FullName));
+        }
+
         private FileInfo CreateScript(string contents)
 		{
-			var tempFile = Path.GetTempFileName() + ".ps1";
+			var tempFile = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".ps1");
 			File.WriteAllText(tempFile, contents);
 			_scripts.Add(tempFile);
 			return new FileInfo(tempFile);

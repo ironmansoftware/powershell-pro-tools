@@ -55,18 +55,30 @@ namespace PowerShellToolsPro.Packager
         {
             StageResult result = null;
             StageResult previousStage = null;
-            foreach (var stage in _stages)
+            TemporaryBundle bundle = null;
+            try
             {
-                if (stage.ShouldExecute(this, previousStage))
+                foreach (var stage in _stages)
                 {
-                    previousStage = stage.Execute(this, previousStage);
-                    result += previousStage;
-
-                    if (!result.Success)
+                    if (stage.ShouldExecute(this, previousStage))
                     {
-                        return result;
+                        previousStage = stage.Execute(this, previousStage);
+                        if (previousStage is TemporaryBundle staged)
+                        {
+                            bundle = staged;
+                        }
+                        result += previousStage;
+
+                        if (!result.Success)
+                        {
+                            return result;
+                        }
                     }
                 }
+            }
+            finally
+            {
+                bundle?.Dispose();
             }
 
             if (OnMessage != null && result.Success)
@@ -335,39 +347,82 @@ namespace PowerShellToolsPro.Packager
 				}
 			}
 
-			var tempFile = Path.GetTempPath();
-			var fileInfo = new FileInfo(process.Config.Root);
-			tempFile = Path.Combine(tempFile, fileInfo.Name);
-
-			if (File.Exists(tempFile))
-			{
-				File.Delete(tempFile);
-			}
-
-			WriteText(tempFile, result.Value);
-
-            if (!process.PackAsExecutable)
+            var root = new FileInfo(process.Config.Root);
+            // Both executable hosts derive the default output name from the staged script.
+            var bundle = new TemporaryBundle(root.Name, result.Value,
+                new Dictionary<string, object> { { "Modules", result.Modules?.ToList() } });
+            if (process.PackAsExecutable)
             {
-                var tempFileInfo = new FileInfo(tempFile);
-                var destinationFile = Path.Combine(process.Config.OutputPath, tempFileInfo.Name);
-                File.Copy(tempFile, destinationFile, true);
-
-                WriteDebugMessage("Bundle result: " + destinationFile);
-
-                return Success(destinationFile);
+                return bundle;
             }
 
-            return Success(tempFile, new Dictionary<string, object> { { "Modules", result.Modules?.ToList()  } });
+            using (bundle)
+            {
+                var destination = Path.Combine(process.Config.OutputPath, root.Name);
+                var comparison = Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+                if (string.Equals(root.FullName, Path.GetFullPath(destination), comparison))
+                {
+                    throw new IOException("The bundle output must be different from the input script.");
+                }
+
+                // On Windows also prevent a link to the input from being overwritten.
+                using (File.OpenRead(root.FullName))
+                {
+                    File.Copy(bundle.OutputFileName, destination, true);
+                }
+                WriteDebugMessage("Bundle result: " + destination);
+                return Success(destination);
+            }
+        }
+    }
+
+    internal sealed class TemporaryBundle : StageResult, IDisposable
+    {
+        private string _directory;
+        private bool _created;
+
+        public TemporaryBundle(string name, string contents, IDictionary<string, object> data)
+            : base(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), name), true, data)
+        {
+            _directory = Directory.CreateDirectory(Path.GetDirectoryName(OutputFileName)).FullName;
+            try
+            {
+                using (var stream = new FileStream(OutputFileName, FileMode.CreateNew, FileAccess.Write))
+                {
+                    _created = true;
+                    using (var writer = new StreamWriter(stream, new UTF8Encoding(true)))
+                    {
+                        writer.Write(contents);
+                    }
+                }
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
 
-		private void WriteText(string path, string text)
-		{
-            using (var streamWriter = new StreamWriter(new FileStream(path, FileMode.OpenOrCreate), new UTF8Encoding(true)))
-			{
-				streamWriter.Write(text);
-			}
-		}
-	}
+        public void Dispose()
+        {
+            if (_directory == null) return;
+
+            try
+            {
+                if (_created) File.Delete(OutputFileName);
+                Directory.Delete(_directory);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                // Cleanup must not mask the packaging result or delete unrelated files.
+                System.Diagnostics.Trace.TraceWarning(ex.Message);
+            }
+            finally
+            {
+                _directory = null;
+            }
+        }
+    }
 
     public class CompileStage : Stage
     {
